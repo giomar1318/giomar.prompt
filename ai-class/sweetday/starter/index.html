@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fbf7ef"><title>나의 달콤한 하루 · GIOMAR 기초 실습</title>
+<style>
+:root{--bg:#fbf7ef;--ink:#4a3428;--line:#e6d9c8;--accent:#a56b54}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,-apple-system,'Malgun Gothic',sans-serif}main{max-width:760px;margin:auto;padding:26px 16px 60px}h1{font-size:30px;margin:0}h2{font-size:21px;margin:0 0 14px}h3{font-size:18px}p{margin:8px 0 18px}.muted{color:#766257;font-size:14px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:18px 0}button,a,input,textarea,select{font:inherit}button{cursor:pointer;min-height:44px;padding:8px 12px;background:white;border:1px solid var(--line);border-radius:8px;color:var(--ink)}button:disabled{opacity:.4;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.primary,[aria-pressed=true]{background:var(--accent);color:white}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.month-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.month-head h2{margin:0}.weekdays,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.weekdays{margin:20px 0 8px;text-align:center;font-size:13px}.date{min-height:83px;padding:5px;text-align:left;border:1px solid var(--line);overflow:hidden;min-width:0}.date b{display:block}.date small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:#6f5b50}.date.sunday b{color:#ae4737}.date.saturday b{color:#466b8c}.date.selected{outline:2px solid var(--accent)}label{display:block;font-size:14px;margin:14px 0 5px}input[type=text],textarea,select{width:100%;border:1px solid var(--line);background:#fffcf7;padding:11px;border-radius:8px;color:var(--ink)}textarea{min-height:100px;resize:vertical}.moods{display:flex;gap:6px;flex-wrap:wrap}.moods button{flex:1;min-width:55px}.todo{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.todo span{flex:1;overflow-wrap:anywhere}.todo.done span{text-decoration:line-through;color:#84736b}.todo input{width:20px;height:20px}.todo button{font-size:13px}.entry{display:flex;gap:8px}.entry input{min-width:0}.entry button{flex:none}.hero{margin:18px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}.hero img{display:block;width:100%;height:auto;object-fit:contain}.placeholder{padding:30px 20px;background:#f1e7d9;text-align:center;color:#73503f}.placeholder strong{display:block;font-size:24px}.hero figcaption{text-align:center;padding:12px 15px;background:white}#status{font-size:13px;min-height:25px;color:#40674c}#status.error{color:#a33425}.warning{background:#fff3dd;border:1px solid #e2cfa6;padding:14px;border-radius:9px;font-size:14px}[hidden]{display:none!important}.foot{font-size:13px;color:#766257}a{color:#86563f}.danger{color:#a33425}dialog{border:1px solid var(--line);border-radius:14px;padding:24px;width:min(440px,90vw);color:var(--ink)}dialog::backdrop{background:#30201788}
+@media(max-width:420px){main{padding:20px 12px 40px}.card{padding:15px}.date{min-height:72px;padding:4px}.date small{font-size:10px}.month-head h2{font-size:20px}h1{font-size:27px}}
+</style></head><body><main>
+<h1>나의 달콤한 하루</h1><p class="muted">GIOMAR 기초 실습 · 2027년 1월~2028년 1월</p>
+<p class="warning">학습용 기초 예제입니다. 월간·일간·자동 저장·백업·복원을 연습합니다. 원본 작품의 모든 기능과 그림은 포함되지 않으며, 백업도 서로 호환되지 않습니다.</p>
+<nav class="row" aria-label="화면 선택"><button id="monthTab" type="button" aria-pressed="true">월간</button><button id="dayTab" type="button" aria-pressed="false">일간</button><button id="settingsTab" type="button" aria-pressed="false">설정</button></nav>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="monthView"><div class="month-head"><button id="prevMonth" type="button" aria-label="이전 달">‹</button><h2 id="monthTitle"></h2><button id="nextMonth" type="button" aria-label="다음 달">›</button></div>
+<figure class="hero"><img id="monthImage" alt="" hidden><div id="imagePlaceholder" class="placeholder"><strong>내 그림이 들어갈 자리</strong><span>images 폴더에 월별 그림을 넣어 보세요.</span></div><figcaption id="monthCaption"></figcaption></figure>
+<div class="weekdays" aria-hidden="true"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div><div class="grid" id="calendar" aria-label="월간 날짜"></div>
+<div class="card"><h3>이달의 기록</h3><label for="goal">이달의 목표</label><textarea id="goal" placeholder="이번 달에 해 보고 싶은 것"></textarea><label for="monthMemo">이달의 메모</label><textarea id="monthMemo"></textarea></div></section>
+<section id="dayView" hidden><div class="month-head"><button id="prevDay" type="button" aria-label="이전 날">‹</button><h2 id="dayTitle"></h2><button id="nextDay" type="button" aria-label="다음 날">›</button></div><div class="card"><h3>오늘의 기분</h3><div class="moods" id="moods" role="group" aria-label="기분 선택"></div></div>
+<div class="card"><h3>할 일</h3><form id="todoForm" class="entry"><input type="text" id="todoInput" aria-label="새 할 일" placeholder="할 일 한 가지" maxlength="200"><button class="primary" type="submit">추가</button></form><div id="todos"></div></div>
+<div class="card"><label for="dessert">오늘 먹은 디저트</label><input type="text" id="dessert" maxlength="200"><label for="memo">한 줄 메모 · 달력에도 보여요</label><input type="text" id="memo" maxlength="200"><label for="diary">오늘의 일기</label><textarea id="diary" maxlength="20000"></textarea><label for="thanks">고마운 일</label><textarea id="thanks" maxlength="5000"></textarea></div></section>
+<section id="settingsView" hidden><div class="card"><h2>기록 지키기</h2><p>현재 사이트의 기록은 이 기기의 이 브라우저에만 보관됩니다. 다른 주소·기기·브라우저로는 자동으로 옮겨지지 않습니다.</p><div class="row"><button id="backup" class="primary" type="button">백업 파일 만들기</button><button id="restore" type="button">백업 불러오기</button><input id="restoreFile" type="file" accept=".json,application/json" hidden></div><p class="muted">이 기초 예제에서 만든 백업만 지원합니다. 복원 전에 현재 기록을 먼저 백업하세요.</p><button id="erase" class="danger" type="button">시험 기록 전체 지우기</button></div></section>
+<dialog id="restoreDialog"><h2>백업을 불러올까요?</h2><p id="restoreInfo"></p><p>현재 기록을 백업 파일의 내용으로 교체합니다. 필요한 기록은 먼저 백업하세요.</p><div class="row"><button id="restoreCancel" type="button">취소</button><button id="restoreConfirm" class="primary" type="button">기록 교체</button></div></dialog>
+<p class="foot">GIOMAR AI CLASS · 수강생 개인 학습용<br><a href="../">제작 교재로 돌아가기</a></p>
+</main><script>
+'use strict';
+// 이 파일은 외부 라이브러리 없이 시작하는 기초 예제입니다.
+const STORAGE='giomar.sweetday.starter.v1',FORMAT='GIOMAR_SWEETDAY_STARTER';
+const MIN='2027-01-01',MAX='2028-01-31';
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fromKey=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
+const fresh=()=>({days:{},months:{}});
+function validDate(s){return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&s>=MIN&&s<=MAX&&key(fromKey(s))===s;}
+const validMonth=s=>typeof s==='string'&&/^\d{4}-\d{2}$/.test(s)&&validDate(s+'-01');
+const isObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+const text=(s,max)=>typeof s==='string'&&s.length<=max;
+const MOODS=['좋음','설렘','보통','지침','속상'];
+function validate(raw){
+  if(!isObject(raw)||!isObject(raw.days)||!isObject(raw.months))throw Error('기록 구조가 맞지 않아요.');
+  const result=fresh();
+  for(const [k,v] of Object.entries(raw.days)){
+    if(!validDate(k)||!isObject(v)||!(v.mood===''||MOODS.includes(v.mood)))throw Error('날짜 또는 기분 값이 맞지 않아요.');
+    for(const [f,max] of [['dessert',200],['memo',200],['diary',20000],['thanks',5000]])if(!text(v[f],max))throw Error('기록 내용이 맞지 않아요.');
+    if(!Array.isArray(v.todos)||v.todos.length>500||!v.todos.every(t=>isObject(t)&&text(t.text,200)&&typeof t.done==='boolean'))throw Error('할 일 형식이 맞지 않아요.');
+    result.days[k]={mood:v.mood,dessert:v.dessert,memo:v.memo,diary:v.diary,thanks:v.thanks,todos:v.todos.map(t=>({text:t.text,done:t.done}))};
+  }
+  for(const [k,v] of Object.entries(raw.months)){
+    if(!validMonth(k)||!isObject(v)||!text(v.goal,5000)||!text(v.memo,5000))throw Error('월간 기록이 맞지 않아요.');
+    result.months[k]={goal:v.goal,memo:v.memo};
+  }
+  return result;
+}
+let state=fresh(),selected=MIN,view='month',pending=null,loadProblem='';
+try{const saved=localStorage.getItem(STORAGE);if(saved)state=validate(JSON.parse(saved));}catch{loadProblem='이전 기록을 읽지 못했어요. 설정에서 백업을 불러오거나 브라우저 저장 설정을 확인하세요.';}
+function status(message,error=false){$('status').textContent=message;$('status').classList.toggle('error',error);}
+function save(){try{localStorage.setItem(STORAGE,JSON.stringify(state));status('이 기기에 저장됐어요.');return true;}catch{status('저장하지 못했어요. 설정에서 백업을 만든 뒤 저장 공간을 확인하세요.',true);return false;}}
+function record(){return state.days[selected]??(state.days[selected]={mood:'',todos:[],dessert:'',memo:'',diary:'',thanks:''});}
+function monthRecord(){const k=selected.slice(0,7);return state.months[k]??(state.months[k]={goal:'',memo:''});}
+function moveMonth(delta){const d=fromKey(selected);const next=new Date(d.getFullYear(),d.getMonth()+delta,1);const k=key(next);if(validDate(k)){selected=k;render();}}
+function moveDay(delta){const d=fromKey(selected);d.setDate(d.getDate()+delta);const k=key(d);if(validDate(k)){selected=k;render();}}
+function switchView(next){view=next;render();}
+function render(){
+  for(const name of ['month','day','settings']){$(name+'View').hidden=view!==name;$(name+'Tab').setAttribute('aria-pressed',String(view===name));}
+  const d=fromKey(selected),y=d.getFullYear(),m=d.getMonth(),mk=selected.slice(0,7);
+  if(view==='month'){
+    $('monthTitle').textContent=`${y}년 ${m+1}월`;$('prevMonth').disabled=mk===MIN.slice(0,7);$('nextMonth').disabled=mk===MAX.slice(0,7);
+    $('monthCaption').textContent=`${m+1}월 · 나만의 계절 그림`;
+    const im=$('monthImage');im.hidden=true;$('imagePlaceholder').hidden=false;im.alt=`${y}년 ${m+1}월 일러스트`;
+    im.onload=()=>{im.hidden=false;$('imagePlaceholder').hidden=true;};im.onerror=()=>{im.hidden=true;$('imagePlaceholder').hidden=false;};im.src=`./images/${mk}.jpg`;
+    const grid=$('calendar');grid.replaceChildren();
+    const offset=(new Date(y,m,1).getDay()+6)%7,count=new Date(y,m+1,0).getDate();
+    for(let i=0;i<offset;i++){const empty=document.createElement('span');empty.setAttribute('aria-hidden','true');grid.append(empty);}
+    for(let n=1;n<=count;n++){
+      const k=`${mk}-${pad(n)}`,day=state.days[k],weekday=new Date(y,m,n).getDay();
+      const b=document.createElement('button');b.type='button';b.className='date'+(k===selected?' selected':'')+(weekday===0?' sunday':weekday===6?' saturday':'');
+      b.setAttribute('aria-label',`${y}년 ${m+1}월 ${n}일 ${['일','월','화','수','목','금','토'][weekday]}요일`);const num=document.createElement('b');num.textContent=n;b.append(num);
+      for(const value of [day?.mood,day?.memo])if(value){const small=document.createElement('small');small.textContent=value;b.append(small);}
+      b.addEventListener('click',()=>{selected=k;switchView('day');});grid.append(b);
+    }
+    const r=monthRecord();$('goal').value=r.goal;$('monthMemo').value=r.memo;
+  }
+  if(view==='day'){
+    $('dayTitle').textContent=`${y}년 ${m+1}월 ${d.getDate()}일`;$('prevDay').disabled=selected===MIN;$('nextDay').disabled=selected===MAX;
+    const r=record();$('moods').replaceChildren();
+    for(const mood of MOODS){const b=document.createElement('button');b.type='button';b.textContent=mood;b.setAttribute('aria-pressed',String(r.mood===mood));b.addEventListener('click',()=>{r.mood=r.mood===mood?'':mood;save();render();});$('moods').append(b);}
+    for(const f of ['dessert','memo','diary','thanks'])$(f).value=r[f];
+    renderTodos();
+  }
+}
+function renderTodos(){
+  const r=record(),list=$('todos');list.replaceChildren();
+  if(!r.todos.length){const p=document.createElement('p');p.className='muted';p.textContent='할 일 한 가지를 적어 보세요.';list.append(p);}
+  r.todos.forEach((t,i)=>{const row=document.createElement('div');row.className='todo'+(t.done?' done':'');const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=t.done;checkbox.setAttribute('aria-label',t.text+' 완료');checkbox.addEventListener('change',()=>{t.done=checkbox.checked;save();renderTodos();});const label=document.createElement('span');label.textContent=t.text;const del=document.createElement('button');del.type='button';del.textContent='삭제';del.setAttribute('aria-label',t.text+' 삭제');del.addEventListener('click',()=>{r.todos.splice(i,1);save();renderTodos();});row.append(checkbox,label,del);list.append(row);});
+}
+for(const name of ['month','day','settings'])$(name+'Tab').addEventListener('click',()=>switchView(name));
+$('prevMonth').addEventListener('click',()=>moveMonth(-1));$('nextMonth').addEventListener('click',()=>moveMonth(1));$('prevDay').addEventListener('click',()=>moveDay(-1));$('nextDay').addEventListener('click',()=>moveDay(1));
+for(const f of ['dessert','memo','diary','thanks'])$(f).addEventListener('input',()=>{record()[f]=$(f).value;save();});
+$('goal').maxLength=5000;$('monthMemo').maxLength=5000;
+$('goal').addEventListener('input',()=>{monthRecord().goal=$('goal').value;save();});$('monthMemo').addEventListener('input',()=>{monthRecord().memo=$('monthMemo').value;save();});
+$('todoForm').addEventListener('submit',e=>{e.preventDefault();const value=$('todoInput').value.trim();if(!value)return;const r=record();if(r.todos.length>=500){status('할 일은 하루 500개까지예요.',true);return;}r.todos.push({text:value,done:false});$('todoInput').value='';save();renderTodos();});
+$('backup').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({format:FORMAT,version:1,exportedAt:new Date().toISOString(),data:state},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='my-sweet-diary-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);status('백업 파일을 만들었어요. 내려받은 파일을 확인하세요.');});
+$('restore').addEventListener('click',()=>$('restoreFile').click());
+$('restoreFile').addEventListener('change',async e=>{
+  const file=e.target.files[0];pending=null;if(!file)return;
+  try{if(file.size>5*1024*1024)throw Error('5MB 이하 파일을 선택해 주세요.');const json=JSON.parse(await file.text());if(json.format!==FORMAT||json.version!==1)throw Error('이 기초 예제의 백업 파일이 아니에요.');pending=validate(json.data);$('restoreInfo').textContent=`날짜별 기록 ${Object.keys(pending.days).length}개, 월간 기록 ${Object.keys(pending.months).length}개를 불러옵니다.`;$('restoreDialog').showModal();}
+  catch(err){status('불러오지 못했어요. 기존 기록은 그대로예요. '+err.message,true);}finally{e.target.value='';}
+});
+$('restoreCancel').addEventListener('click',()=>{pending=null;$('restoreDialog').close();});
+$('restoreConfirm').addEventListener('click',()=>{if(!pending)return;const previous=state;state=pending;if(!save()){state=previous;return;}pending=null;$('restoreDialog').close();render();status('백업 기록을 불러왔어요.');});
+$('erase').addEventListener('click',()=>{if(!confirm('시험 기록 전체를 지울까요? 필요한 기록은 먼저 백업하세요.'))return;const previous=state;state=fresh();if(!save()){state=previous;return;}selected=MIN;render();status('시험 기록을 지웠어요.');});
+render();if(loadProblem)status(loadProblem,true);else status('기록은 이 기기의 브라우저에 저장됩니다.');
+</script></body></html>
