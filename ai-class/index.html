@@ -31,6 +31,14 @@
 .student-policy .student-policy-foot{font-size:12px;color:#75658f;margin-top:7px}
 @media(max-width:640px){.student-policy{padding:16px 15px;margin:13px 0 20px}.student-policy-head{font-size:14px}.student-policy p{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+html:has(#dreamGuide[open]){overflow:hidden}
+.dream-actions .doc-action{font-size:14px;min-height:44px;padding:8px;cursor:pointer}
+#dreamGuide{width:min(700px,98vw);max-width:98vw;max-height:98vh;max-height:98dvh;margin:auto;background:#fff}
+#dreamGuide .guideRow{display:flex;align-items:center;justify-content:space-between;padding:6px 12px;gap:5px;font-size:16px}
+#dreamGuide button{font:inherit;font-weight:700;min-height:44px;padding:6px 14px;border:0;border-radius:10px;color:white;background:#1e3354;cursor:pointer}
+#dreamGuide button:disabled{background:#eeeaf4;color:#786e86;cursor:default}
+#dreamGuide #guideClose{background:#f1ecf8;color:#533774}
+#guidePicture{display:block;max-width:100%;height:auto;max-height:calc(96vh - 116px);max-height:calc(96dvh - 116px);margin:auto;touch-action:pan-y pinch-zoom;object-fit:contain}
 </style>
 </head>
 <body>
@@ -59,8 +67,43 @@
 <dialog class="modal" id="editor"><form id="editForm" novalidate><div class="modal-h"><h2 id="modalTitle">나만의 자료 추가</h2><p>웹사이트 주소나 PDF 파일을 내 기기에 저장할 수 있습니다.</p></div><div class="modal-b"><div class="field"><label for="itemKind">자료 종류</label><select id="itemKind"><option value="link">웹사이트 링크</option><option value="pdf">PDF 파일 (내 기기에 저장)</option></select></div><div class="field"><label for="itemTitle">자료 이름 *</label><input id="itemTitle" required maxlength="80" placeholder="예: AI 이미지 실습 자료"></div><div class="field" id="linkField"><label for="itemUrl">웹사이트 주소 *</label><input id="itemUrl" placeholder="https://example.com" inputmode="url"></div><div class="field" id="pdfField" hidden><label for="itemPdf" id="itemPdfLabel">PDF 파일 선택 *</label><input id="itemPdf" type="file" accept=".pdf,application/pdf"><p class="pdf-help" id="pdfFileHelp">최대 60MB · 선택한 파일은 현재 기기의 브라우저에만 저장됩니다.</p></div><div class="field"><label for="itemCat">카테고리</label><select id="itemCat"></select></div><div class="field"><label for="itemDesc">간단한 설명</label><textarea id="itemDesc" maxlength="240" placeholder="이 자료를 언제 활용하면 좋은지 적어주세요."></textarea></div><p class="pdf-privacy" id="pdfPrivacy" hidden><strong>개인용 PDF 등록</strong> · 이 기능은 수강생 모두에게 교재를 배포하는 서버 업로드가 아닙니다. 파일은 현재 기기에만 보관되며 JSON 백업에 포함되지 않습니다. 원본 PDF를 따로 보관하세요.</p><div class="form-actions"><button id="deleteBtn" type="button" class="danger" hidden>자료 삭제</button><div class="right"><button id="cancelBtn" type="button" class="btn">취소</button><button type="submit" id="saveItemBtn" class="btn primary">저장하기</button></div></div></div></form></dialog>
 <input class="fileinput" type="file" id="importFile" accept=".json,application/json">
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<dialog class="modal" id="dreamGuide" aria-labelledby="guideTitle">
+<div class="guideRow"><strong id="guideTitle">2027 꿈담화 사용방법</strong><button id="guideClose" autofocus>닫기 ×</button></div>
+<img id="guidePicture" alt="" width="1080" height="1530">
+<div class="guideRow"><button id="guidePrev">‹ 이전</button><strong id="guideCount" aria-live="polite" aria-atomic="true"></strong><button id="guideNext">다음 ›</button></div>
+</dialog>
 <script>
 (()=>{'use strict';
+ const guide=document.getElementById('dreamGuide'),picture=guide.querySelector('img'),prev=guide.querySelector('#guidePrev'),next=guide.querySelector('#guideNext')
+ const pages=['이름이나 별명을 입력하고 시작하기를 누르세요.','버킷리스트에 소망을 한 줄씩 적으세요.','핵심 분류에서 소망마다 분야를 고르세요.','스티커와 글꼴을 고르세요. 드림하우스를 검색하면 고급 빌라와 2층 주택을 고를 수 있어요.','그림을 끌어 옮기고 크기와 회전, 앞뒤 순서를 조절하세요.','꿈담화 PNG 다운로드로 저장하고 PDF / 인쇄에서 현재 단계 인쇄를 선택하세요.','완성 예시입니다. 인쇄한 그림을 매일 보이는 곳에 붙이고 오늘 할 일을 정해 보세요.']
+ let slide=0,startTouch=null
+ function showSlide(n){
+   if(n<0||n>=pages.length)return
+   slide=n
+   picture.alt=pages[n]
+   picture.src='./dream/'+(n+1)+'.webp'
+   guide.querySelector('#guideCount').textContent=(n+1)+' / '+pages.length
+   prev.disabled=n===0
+   next.disabled=n===pages.length-1
+   if(n+1<pages.length)new Image().src='./dream/'+(n+2)+'.webp'
+ }
+ document.getElementById('cards').addEventListener('click',e=>{
+   if(e.target.closest('[data-guide]')){showSlide(0);guide.showModal()}
+ })
+ guide.querySelector('#guideClose').onclick=()=>guide.close()
+ prev.onclick=()=>showSlide(slide-1)
+ next.onclick=()=>showSlide(slide+1)
+ guide.addEventListener('keydown',e=>{
+   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();showSlide(slide+(e.key==='ArrowRight'?1:-1))}
+ })
+ picture.ontouchstart=e=>{startTouch=e.touches.length===1?e.touches[0]:null}
+ picture.ontouchcancel=()=>{startTouch=null}
+ picture.ontouchend=e=>{
+   if(!startTouch)return
+   const t=e.changedTouches[0],dx=t.clientX-startTouch.clientX,dy=t.clientY-startTouch.clientY
+   startTouch=null
+   if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.4)showSlide(slide+(dx<0?1:-1))
+ }
  const categories=[['all','전체 자료','▦','모든 자료를 한 번에 둘러보세요.'],['official','강사 공식 자료','◈','강사가 업데이트하는 공통 자료입니다.'],['personal','나만의 자료','♡','내 기기에만 저장되는 개인 자료입니다.'],['brand','GIOMAR','✦','브랜드와 창작 프롬프트'],['learning','AI 학습·책','▤','AI 학습과 독서 자료'],['art','예술·이미지','◇','이미지 영감과 오픈 컬렉션'],['community','커뮤니티','♧','작가와 배움을 이어주는 공간'],['tools','도구·자격','⚙','학습 도구와 자격 정보'],['funding','교육·지원','🎓','국민내일배움카드와 국비지원 교육 정보'],['guides','실습 교재','▣','수업 참고 교재 및 공식 안내'],['favorite','즐겨찾기','☆','내가 표시한 자료만 보기']];
  const DEFAULT=[
  {id:'giomar',title:'GIOMAR 공식 홈페이지',url:'https://www.giomar.kr/',cat:'brand',desc:'GIOMAR의 AI 아트, 영상, 출판, 강의 활동과 작품을 만나는 공식 공간.',type:'브랜드',icon:'GM'},
@@ -127,7 +170,7 @@
  function renderNav(){ $('sideNav').innerHTML=categories.map(c=>`<button type="button" class="nav-item ${selected===c[0]?'active':''}" data-nav="${c[0]}"><span class="nav-symbol">${c[2]}</span><span>${c[1]}</span><em>${counter(c[0])}</em></button>`).join('');$('sideNav').querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.nav))); }
  function renderChips(){ $('chips').innerHTML=categories.map(c=>`<button type="button" class="chip ${selected===c[0]?'active':''}" data-chip="${c[0]}">${c[1]}</button>`).join(''); $('chips').querySelectorAll('[data-chip]').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.chip))); }
  function render(){ renderNav();renderChips();$('totalStat').textContent=items.length;$('categoryStat').textContent=categories.filter(c=>!['all','official','personal','favorite'].includes(c[0])).length;$('favStat').textContent=counter('favorite');$('sectionTitle').textContent=selected==='all'?'전체 자료 보기':selected==='favorite'?'나의 즐겨찾기':catsObj[selected][1];$('sectionDesc').textContent=catsObj[selected][3];$('viewBtn').textContent=compact?'▦ 카드 보기':'☷ 목록 보기';$('cards').classList.toggle('compact',compact); let list=items.filter(x=>(selected==='all'||selected==='official'&&x.origin==='official'||selected==='personal'&&x.origin==='personal'||selected==='favorite'&&faves.includes(x.id)||x.cat===selected));const terms=query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean); if(terms.length)list=list.filter(x=>terms.every(t=>(x.title+' '+x.url+' '+x.desc+' '+x.type).toLocaleLowerCase().includes(t)));$('resultCount').textContent=`${list.length}개의 자료를 찾았습니다`;
- $('cards').innerHTML=list.length?list.map(x=>{let fav=faves.includes(x.id),cat=catsObj[x.cat]?.[1]||'자료',goUrl=x.url,isBook=x.id==='giomar-chatgpt-20261030'||x.id==='capcutpdf',link=x.id==='giomar-chatgpt-20261030'?`<div class="doc-actions"><a class="doc-action primary" href="./pdf-reader.html?doc=chatgpt">PDF 교재 보기</a></div>`:x.id==='capcutpdf'?`<div class="doc-actions"><a class="doc-action primary" href="./pdf-reader.html?doc=capcut">PDF 교재 보기</a></div>`:(x.disabled?`<span class="disabled-link">교재 별도 제공</span>`:`<a href="${esc(goUrl)}" target="${/^https:\/\//i.test(goUrl)?'_blank':'_self'}" rel="noopener noreferrer" aria-label="${esc(x.title)} 열기">${x.file?'PDF 열기':'바로가기'} ↗</a>`);return `<article class="tile ${x.disabled?'dim':''}" data-cat="${esc(x.cat)}"><div class="tile-top"><div class="icon-letter" aria-hidden="true">${esc(x.icon||'✦')}</div><div class="tile-actions"><button class="iconbtn ${fav?'starred':''}" data-fav="${esc(x.id)}" title="${fav?'즐겨찾기 해제':'즐겨찾기 추가'}" aria-label="${fav?'즐겨찾기 해제':'즐겨찾기 추가'}">${fav?'★':'☆'}</button>${x.origin==='personal'?`<button class="iconbtn" data-edit="${esc(x.id)}" title="내 자료 편집" aria-label="${esc(x.title)} 편집">⋯</button>`:`<span class="source-label" title="GIOMAR 강사 공식 자료">공식</span>`}</div></div><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p><div class="tile-footer ${isBook?'doc-footer':''}"><span class="tag">${esc(cat)} · ${esc(x.type||'링크')}</span>${link}</div>${x.disabled?'<span class="note">교재 파일은 강사에게 별도로 요청해 주세요.</span>':''}</article>`}).join(''):`<div class="empty" style="grid-column:1/-1"><strong>찾는 자료가 없어요.</strong><p>검색어 또는 카테고리를 변경하거나 새 자료를 추가해 보세요.</p><button class="btn" type="button" id="emptyReset">전체 자료 보기</button></div>`;const reset=$('emptyReset');if(reset)reset.addEventListener('click',()=>{query='';$('searchInput').value='';selected='all';render()});
+ $('cards').innerHTML=list.length?list.map(x=>{let fav=faves.includes(x.id),cat=catsObj[x.cat]?.[1]||'자료',goUrl=x.url,dream=x.id==='giomar-dream-2027',isBook=dream||x.id==='giomar-chatgpt-20261030'||x.id==='capcutpdf',link=dream?`<div class="doc-actions dream-actions"><a class="doc-action primary" href="${esc(goUrl)}" target="_blank" rel="noopener noreferrer">바로가기 ↗</a><button class="doc-action" type="button" data-guide aria-haspopup="dialog">사용방법 보기</button></div>`:x.id==='giomar-chatgpt-20261030'?`<div class="doc-actions"><a class="doc-action primary" href="./pdf-reader.html?doc=chatgpt">PDF 교재 보기</a></div>`:x.id==='capcutpdf'?`<div class="doc-actions"><a class="doc-action primary" href="./pdf-reader.html?doc=capcut">PDF 교재 보기</a></div>`:(x.disabled?`<span class="disabled-link">교재 별도 제공</span>`:`<a href="${esc(goUrl)}" target="${/^https:\/\//i.test(goUrl)?'_blank':'_self'}" rel="noopener noreferrer" aria-label="${esc(x.title)} 열기">${x.file?'PDF 열기':'바로가기'} ↗</a>`);return `<article class="tile ${x.disabled?'dim':''}" data-cat="${esc(x.cat)}"><div class="tile-top"><div class="icon-letter" aria-hidden="true">${esc(x.icon||'✦')}</div><div class="tile-actions"><button class="iconbtn ${fav?'starred':''}" data-fav="${esc(x.id)}" title="${fav?'즐겨찾기 해제':'즐겨찾기 추가'}" aria-label="${fav?'즐겨찾기 해제':'즐겨찾기 추가'}">${fav?'★':'☆'}</button>${x.origin==='personal'?`<button class="iconbtn" data-edit="${esc(x.id)}" title="내 자료 편집" aria-label="${esc(x.title)} 편집">⋯</button>`:`<span class="source-label" title="GIOMAR 강사 공식 자료">공식</span>`}</div></div><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p><div class="tile-footer ${isBook?'doc-footer':''}"><span class="tag">${esc(cat)} · ${esc(x.type||'링크')}</span>${link}</div>${x.disabled?'<span class="note">교재 파일은 강사에게 별도로 요청해 주세요.</span>':''}</article>`}).join(''):`<div class="empty" style="grid-column:1/-1"><strong>찾는 자료가 없어요.</strong><p>검색어 또는 카테고리를 변경하거나 새 자료를 추가해 보세요.</p><button class="btn" type="button" id="emptyReset">전체 자료 보기</button></div>`;const reset=$('emptyReset');if(reset)reset.addEventListener('click',()=>{query='';$('searchInput').value='';selected='all';render()});
  $('cards').querySelectorAll('[data-fav]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.fav;faves=faves.includes(id)?faves.filter(x=>x!==id):[...faves,id];write(FAV,JSON.stringify(faves));render()}));$('cards').querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>openEditor(b.dataset.edit)));}
  // PDF 원본은 GitHub Pages가 아닌 해당 수강생 브라우저의 IndexedDB에만 저장합니다.
  const PDF_DB='giomar-ai-class-personal-files-v1';
